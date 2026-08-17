@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naturpfad – Bauplan &amp; Lebensraum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#1E4034;
+    --moss:#5B7F5A;
+    --paper:#F7F5EC;
+    --card:#FFFFFF;
+    --ink:#22301F;
+    --sun:#E8A93C;
+    --berry:#B4552F;
+    --line:#D8D3C2;
+    --ok:#3E7C4F;
+    --bad:#B4552F;
+    --radius:18px;
+    --shadow:0 2px 10px rgba(30,64,52,.10);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .screen{display:none;min-height:100dvh;flex-direction:column}
+  .screen.active{display:flex}
+  .wrap{width:100%;max-width:560px;margin:0 auto;padding:20px 18px 44px;flex:1}
+
+  h1,h2,h3{font-family:'Fraunces',serif}
+  h1{font-size:1.9rem;font-weight:800;line-height:1.15;color:var(--pine)}
+  h2{font-size:1.35rem;font-weight:800;color:var(--pine)}
+  h3{font-size:1.05rem;font-weight:600}
+  p{margin:.4rem 0}
+  .muted{color:#6b7263;font-size:.9rem}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    font-family:'Nunito';font-weight:800;font-size:1.02rem;
+    border:none;border-radius:999px;cursor:pointer;
+    padding:.8rem 1.5rem;background:var(--pine);color:#fff;
+    box-shadow:var(--shadow);transition:transform .12s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.secondary{background:transparent;color:var(--pine);border:2px solid var(--pine);box-shadow:none}
+  .btn.small{font-size:.9rem;padding:.5rem 1.1rem}
+  .btn:focus-visible,.chip:focus-visible,.bucket:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .btn[disabled]{opacity:.4;cursor:default}
+
+  /* ---------- start ---------- */
+  .hero{
+    background:var(--pine);color:var(--paper);
+    padding:44px 18px 30px;text-align:center;
+    border-bottom-left-radius:34px;border-bottom-right-radius:34px;
+  }
+  .hero .badge{
+    display:inline-block;background:var(--sun);color:var(--pine);
+    font-weight:800;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    padding:.3rem .9rem;border-radius:999px;margin-bottom:14px;
+  }
+  .hero h1{color:var(--paper);font-size:2.05rem}
+  .hero p{max-width:40ch;margin:.7rem auto 0;opacity:.9}
+  .trail-svg{display:block;margin:12px auto 0;width:min(320px,80%)}
+  .startlist{margin:26px 0 10px}
+  .startlist li{list-style:none;display:flex;gap:.8rem;align-items:flex-start;margin-bottom:14px}
+  .startlist .num{
+    flex:0 0 34px;height:34px;border-radius:50%;
+    background:var(--sun);color:var(--pine);font-family:'Fraunces';font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ---------- station ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:5;background:var(--paper);
+    padding:12px 18px 8px;display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .label{font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--moss)}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+  .dots span.done{background:var(--sun)}
+  .dots span.now{background:var(--pine);transform:scale(1.25)}
+
+  .station-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-top:18px}
+  .organism-stage{position:relative;height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .organism-stage img{width:100%;height:100%;object-fit:cover;display:block}
+  .organism-stage .creature{font-size:6rem;line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+  .imgcredit{
+    position:absolute;right:8px;bottom:6px;font-size:.62rem;
+    background:rgba(0,0,0,.45);color:#fff;padding:.1rem .5rem;border-radius:999px;
+  }
+  .imgcredit a{color:#fff;text-decoration:none}
+  .station-body{padding:18px 20px 22px}
+  .sci{font-style:italic;color:#6b7263;font-size:.9rem;margin-top:-2px}
+  .taxbadge{
+    display:inline-block;margin-top:8px;font-size:.72rem;font-weight:800;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--pine);
+    background:#EFE9D8;border-radius:999px;padding:.2rem .7rem;
+  }
+  .fact-grid{margin-top:14px;display:grid;gap:10px}
+  .fact{display:flex;gap:.7rem;align-items:flex-start;background:var(--paper);border-radius:12px;padding:.6rem .8rem;font-size:.94rem}
+  .fact b{font-weight:800}
+  .fact .ico{flex:0 0 auto;font-size:1.15rem}
+  .navrow{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+
+  .bg-wasser{background:linear-gradient(180deg,#BFE0EF 0%,#7FB6D2 100%)}
+  .bg-luft{background:linear-gradient(180deg,#D7ECF7 0%,#AFD5EA 100%)}
+  .bg-boden{background:linear-gradient(180deg,#C9B79B 0%,#8A6B4E 100%)}
+  .bg-wiese{background:linear-gradient(180deg,#D9E8C8 0%,#A4C48A 100%)}
+  .bg-wald{background:linear-gradient(180deg,#C4D6C0 0%,#7FA07C 100%)}
+
+  /* ---------- sorting ---------- */
+  .task-intro{background:var(--pine);color:var(--paper);border-radius:var(--radius);padding:16px 18px;margin-top:16px}
+  .task-intro h2{color:var(--sun);font-size:1.15rem}
+  .pool{
+    display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;
+    min-height:52px;padding:10px;border:2px dashed var(--line);border-radius:var(--radius);
+  }
+  .pool.empty::after{content:"Alle zugeordnet.";color:#6b7263;font-size:.9rem;margin:auto}
+  .chip{
+    display:inline-flex;align-items:center;gap:.45rem;
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:.35rem .75rem .35rem .4rem;font-weight:700;font-size:.9rem;cursor:pointer;
+    box-shadow:var(--shadow);transition:transform .12s ease,border-color .12s;
+  }
+  .chip .thumb{
+    width:30px;height:30px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;background:var(--paper);
+  }
+  .chip .thumb img{width:100%;height:100%;object-fit:cover}
+  .chip.selected{border-color:var(--sun);transform:scale(1.06)}
+  .chip.ok{border-color:var(--ok);background:#EAF4EC}
+  .chip.bad{border-color:var(--bad);background:#F9ECE5;animation:wiggle .35s ease}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+  .buckets{display:grid;gap:12px;margin-top:14px}
+  .bucket{border-radius:var(--radius);padding:12px 14px;min-height:74px;cursor:pointer;border:2px solid transparent;transition:border-color .12s}
+  .bucket.armed{border-color:var(--pine)}
+  .bucket h3{display:flex;align-items:center;gap:.5rem;color:var(--ink)}
+  .bucket h3 small{font-weight:400;font-style:italic;color:#4c5a48}
+  .bucket .slot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:34px}
+  .hint{font-size:.88rem;color:#6b7263;margin-top:10px}
+  .feedback{margin-top:14px;font-weight:800;display:none}
+  .feedback.show{display:block}
+  .feedback.good{color:var(--ok)}
+  .feedback.try{color:var(--bad)}
+
+  /* ---------- discovery ---------- */
+  .paircard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-top:14px}
+  .pairrow{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}
+  .pairrow .pimg{
+    width:76px;height:76px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+    background:var(--paper);box-shadow:var(--shadow);
+  }
+  .pairrow .pimg img{width:100%;height:100%;object-fit:cover}
+  .pairrow .vs{font-family:'Fraunces';font-size:1rem;font-weight:800;color:var(--berry)}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;margin-bottom:6px}
+  .tag.same{background:#EAF4EC;color:var(--ok)}
+  .tag.diff{background:#F9ECE5;color:var(--berry)}
+  .bigword{font-family:'Fraunces';font-weight:800;font-size:1.45rem;color:var(--pine);text-align:center;margin-top:24px;line-height:1.3}
+  .defbox{background:#EFE9D8;border-left:4px solid var(--sun);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:.94rem}
+  .defbox b{font-weight:800}
+  .qlist{margin:10px 0 0 1.2rem}
+  .qlist li{margin-bottom:10px;font-size:.95rem}
+
+  details.teacher{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+  details.teacher summary{cursor:pointer;font-weight:800;color:var(--moss)}
+  details.teacher code{background:#ECE8DA;border-radius:6px;padding:.1rem .4rem;font-size:.85rem;display:inline-block;margin:2px 0}
+  #credits-list{margin-top:8px;font-size:.85rem}
+  #credits-list a{color:var(--moss)}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===================== START ===================== -->
+<section class="screen active" id="screen-start">
+  <div class="hero">
+    <span class="badge">Virtueller Naturpfad · Posten 1–9</span>
+    <h1>Bauplan &amp; Lebensraum</h1>
+    <p>Neun Organismen, zwei Ordnungsprinzipien – und die Frage, warum die Evolution manchmal zweimal dieselbe Lösung erfindet.</p>
+    <svg class="trail-svg" viewBox="0 0 300 90" aria-hidden="true">
+      <path d="M10 70 C 60 20, 110 95, 160 45 S 260 15, 290 55" fill="none" stroke="#E8A93C" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/>
+      <circle cx="10" cy="70" r="7" fill="#E8A93C"/>
+      <circle cx="160" cy="45" r="5" fill="#F7F5EC"/>
+      <circle cx="290" cy="55" r="7" fill="#F7F5EC"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <ul class="startlist">
+      <li><span class="num">1</span><p><b>Beobachten:</b> Gehe die neun Posten durch und achte gezielt auf Körperbau und Lebensweise jedes Organismus.</p></li>
+      <li><span class="num">2</span><p><b>Klassifizieren:</b> Ordne alle Organismen zweimal – einmal nach <b>Lebensraum</b>, einmal nach <b>Bauplan</b> (systematische Grossgruppe).</p></li>
+      <li><span class="num">3</span><p><b>Analysieren:</b> Vergleiche die beiden Einteilungen. Wo widersprechen sie sich – und was sagt das über Evolution aus?</p></li>
+    </ul>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn" onclick="goStation(0)">Pfad starten&nbsp;🥾</button>
+    </div>
+
+    <details class="teacher">
+      <summary>Info für Lehrpersonen</summary>
+      <p class="muted" style="margin-top:8px">Jeder Posten hat eine eigene Adresse und kann als separater QR-Code entlang eines realen Wegs eingesetzt werden:</p>
+      <p>
+        <code>…/#posten1</code> bis <code>…/#posten9</code><br>
+        <code>…/#sortieren</code> (direkt zu den Aufgaben)
+      </p>
+      <p class="muted">Zielsetzung: Konvergenz erkennen; analoge und homologe Strukturen unterscheiden (Sek II, Evolution). Es werden keine Nutzerdaten gespeichert oder übermittelt.</p>
+      <div id="credits-list"><b>Bildnachweis:</b> Die Fotos werden live von Wikipedia/Wikimedia Commons geladen. <span id="credits-links"></span></div>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== STATION ===================== -->
+<section class="screen" id="screen-station">
+  <div class="topbar">
+    <span class="label" id="station-label">Posten 1 von 9</span>
+    <div class="dots" id="station-dots"></div>
+  </div>
+  <div class="wrap">
+    <div class="station-card">
+      <div class="organism-stage" id="stage"></div>
+      <div class="station-body">
+        <h2 id="o-name"></h2>
+        <p class="sci" id="o-sci"></p>
+        <p id="o-text" style="margin-top:10px"></p>
+        <div class="fact-grid">
+          <div class="fact"><span class="ico">📍</span><span><b>Lebensraum:</b> <span id="o-hab"></span></span></div>
+          <div class="fact"><span class="ico">🧩</span><span><b>Bauplan-Merkmale:</b> <span id="o-body"></span></span></div>
+          <div class="fact"><span class="ico">🔍</span><span><b>Beobachtungsauftrag:</b> <span id="o-fun"></span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="navrow">
+      <button class="btn secondary" id="btn-prev" onclick="prevStation()">Zurück</button>
+      <button class="btn" id="btn-next" onclick="nextStation()">Weiter&nbsp;→</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SORT TASK ===================== -->
+<section class="screen" id="screen-sort">
+  <div class="topbar"><span class="label" id="sort-label">Aufgabe 1 von 2</span></div>
+  <div class="wrap">
+    <div class="task-intro">
+      <h2 id="sort-title"></h2>
+      <p id="sort-desc"></p>
+    </div>
+    <p class="hint">Tippe zuerst einen Organismus an, dann die passende Gruppe.</p>
+    <div class="pool" id="pool"></div>
+    <div class="buckets" id="buckets"></div>
+    <p class="feedback" id="sort-feedback"></p>
+    <div class="navrow">
+      <button class="btn secondary small" onclick="resetSort()">Neu mischen</button>
+      <button class="btn" id="btn-check" onclick="checkSort()" disabled>Prüfen&nbsp;✓</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DISCOVERY ===================== -->
+<section class="screen" id="screen-discover">
+  <div class="topbar"><span class="label">Auswertung</span></div>
+  <div class="wrap">
+    <h1 style="margin-top:10px">Zwei Kriterien –<br>zwei verschiedene Einteilungen</h1>
+    <p style="margin-top:8px">Nach Lebensraum sortiert landen manche Organismen zusammen, die nach Bauplan weit auseinander liegen – und umgekehrt. Genau diese Widersprüche sind biologisch interessant:</p>
+
+    <div class="paircard">
+      <span class="tag same">Gleicher Lebensraum · verschiedene Baupläne</span>
+      <div class="pairrow"><span class="pimg" data-pimg="maulwurf">🐾</span><span class="vs">&amp;</span><span class="pimg" data-pimg="grille">🦗</span></div>
+      <h3>Maulwurf &amp; Maulwurfsgrille</h3>
+      <p class="muted">Säugetier und Insekt – getrennt durch über 500 Millionen Jahre Evolution. Beide besitzen aber verbreiterte, schaufelartige Vorderextremitäten. Der gemeinsame Selektionsdruck des grabenden Lebens im Boden hat unabhängig voneinander ähnliche Strukturen hervorgebracht: <b>analoge Organe</b>.</p>
+    </div>
+
+    <div class="paircard">
+      <span class="tag same">Gleicher Lebensraum · verschiedene Baupläne</span>
+      <div class="pairrow"><span class="pimg" data-pimg="delfin">🐬</span><span class="vs">&amp;</span><span class="pimg" data-pimg="lachs">🐟</span></div>
+      <h3>Delfin &amp; Lachs</h3>
+      <p class="muted">Beide sind stromlinienförmig mit Flossen – aber der Delfin ist ein lungenatmendes Säugetier, dessen Vorfahren an Land lebten. Seine Körperform ist eine <b>sekundäre Anpassung</b> ans Wasser. Gleicher Selektionsdruck (Strömungswiderstand), gleiche Lösung, unabhängige Entstehung.</p>
+    </div>
+
+    <div class="paircard">
+      <span class="tag same">Gleicher Lebensraum · verschiedene Baupläne</span>
+      <div class="pairrow"><span class="pimg" data-pimg="adler">🦅</span><span class="vs">&amp;</span><span class="pimg" data-pimg="falter">🦋</span></div>
+      <h3>Steinadler &amp; Schwalbenschwanz</h3>
+      <p class="muted">Vogelflügel: umgebaute Vorderextremität aus Knochen, Muskeln und Federn. Insektenflügel: Ausstülpungen des Aussenskeletts, ganz ohne Knochen. Funktion gleich, Bau und Entwicklung grundverschieden – das klassische Schulbeispiel für <b>Analogie</b>.</p>
+    </div>
+
+    <div class="paircard">
+      <span class="tag diff">Gleicher Bauplan · verschiedene Lebensräume</span>
+      <div class="pairrow"><span class="pimg" data-pimg="frauenschuh">🌼</span><span class="vs">&amp;</span><span class="pimg" data-pimg="knabenkraut">🪻</span></div>
+      <h3>Frauenschuh &amp; Knabenkraut</h3>
+      <p class="muted">Beide Orchideen teilen den gleichen Blütenbauplan (zygomorphe Blüte mit Lippe) – ein Hinweis auf enge Verwandtschaft, also <b>Homologie</b>. Trotzdem besetzen sie verschiedene Lebensräume: lichter Wald vs. Magerwiese. Verwandtschaft bedeutet nicht gleiche Ökologie.</p>
+    </div>
+
+    <div class="paircard">
+      <span class="tag diff">Und noch ein Blickwechsel …</span>
+      <div class="pairrow"><span class="pimg" data-pimg="delfin">🐬</span><span class="vs">&amp;</span><span class="pimg" data-pimg="maulwurf">🐾</span></div>
+      <h3>Delfinflosse &amp; Maulwurfschaufel</h3>
+      <p class="muted">Äusserlich völlig verschieden – Paddel vs. Grabschaufel. Im Röntgenbild aber: dasselbe Knochenschema der Säugetier-Vorderextremität (Oberarm, Unterarm, Handwurzel, fünf Finger). <b>Homolog</b> trotz unterschiedlicher Funktion. Vergleiche: Maulwurf- und Maulwurfsgrillen-Schaufel sehen ähnlich aus, sind aber <b>analog</b>.</p>
+    </div>
+
+    <p class="bigword">Ähnlicher Selektionsdruck führt unabhängig<br>zu ähnlichen Strukturen: <span style="color:var(--berry)">Konvergenz</span>.</p>
+
+    <div class="defbox">
+      <p><b>Homologie:</b> Übereinstimmung im Grundbauplan aufgrund gemeinsamer Abstammung – auch bei unterschiedlicher Funktion (Delfinflosse / Maulwurfschaufel).</p>
+      <p style="margin-top:8px"><b>Analogie:</b> Ähnlichkeit in Form und Funktion aufgrund gleicher Anpassung, ohne nahe Verwandtschaft (Maulwurfschaufel / Grillenschaufel). Analogien entstehen durch <b>konvergente Evolution</b>.</p>
+    </div>
+
+    <div class="paircard">
+      <h3>Zum Weiterdenken</h3>
+      <ol class="qlist">
+        <li>Begründe, warum der Lebensraum allein kein zuverlässiges Kriterium für Verwandtschaft ist.</li>
+        <li>Delfin und Lachs sind beide stromlinienförmig. Welche Merkmale verraten trotzdem sofort, dass der Delfin ein Säugetier ist?</li>
+        <li>Formuliere ein eigenes Beispiel für ein analoges Organpaar, das nicht auf dem Pfad vorkam.</li>
+        <li>Die beiden Orchideen locken Bestäuber an, ohne Nektar zu bieten (Täuschblumen). Diskutiere, welcher Selektionsdruck eine solche Strategie begünstigen könnte.</li>
+      </ol>
+    </div>
+
+    <div style="text-align:center;margin-top:24px">
+      <button class="btn secondary" onclick="restart()">Pfad nochmals durchgehen</button>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ================= data ================= */
+const ORGANISMS = [
+  {id:"delfin", name:"Grosser Tümmler", sci:"Tursiops truncatus", em:"🐬", hab:"wasser", plan:"saeuger",
+   wiki:["Großer Tümmler"],
+   text:"Der Grosse Tümmler lebt in sozialen Verbänden in allen Ozeanen und ortet seine Beute per Echoortung. Er atmet mit Lungen und muss deshalb regelmässig an die Wasseroberfläche.",
+   habTxt:"Meer – offenes Wasser und Küstenzonen",
+   body:"Stromlinienförmiger Körper, Flossen, horizontale Fluke, glatte Haut, Lunge, lebendgebärend, säugt die Jungen",
+   fun:"Sammle alle Merkmale, die zum Leben im Wasser passen – und markiere jene, die dich eher an ganz andere Tiere erinnern."},
+  {id:"adler", name:"Steinadler", sci:"Aquila chrysaetos", em:"🦅", hab:"luft", plan:"vogel",
+   wiki:["Steinadler"],
+   text:"Der Steinadler jagt im offenen Gelände der Alpen. Mit über zwei Metern Spannweite nutzt er Aufwinde zum energiesparenden Segelflug und erspäht Beute aus grosser Distanz.",
+   habTxt:"Luft – Jagdflug über Gebirge und offenem Land",
+   body:"Flügel mit Federn, leichte, luftgefüllte Knochen, Schnabel, Krallen, konstante Körpertemperatur, legt Eier",
+   fun:"Betrachte den Flügel genau: Was bildet die Tragfläche – und was könnte sich darunter verbergen?"},
+  {id:"lachs", name:"Atlantischer Lachs", sci:"Salmo salar", em:"🐟", hab:"wasser", plan:"fisch",
+   wiki:["Atlantischer Lachs"],
+   text:"Der Lachs wächst im Meer heran und wandert zur Fortpflanzung flussaufwärts bis in seinen Geburtsbach – ein Wechsel zwischen Salz- und Süsswasser, der eine enorme physiologische Umstellung verlangt.",
+   habTxt:"Wasser – Meer und Fliessgewässer (anadrome Wanderung)",
+   body:"Stromlinienförmiger Körper, Flossen mit Flossenstrahlen, Schuppen, Kiemenatmung, wechselwarm, Seitenlinienorgan",
+   fun:"Notiere Körperform, Atmungsorgane und die Ausrichtung der Schwanzflosse – du wirst diese Beobachtungen noch brauchen."},
+  {id:"maulwurf", name:"Europäischer Maulwurf", sci:"Talpa europaea", em:"🐾", hab:"boden", plan:"saeuger",
+   wiki:["Europäischer Maulwurf"],
+   text:"Der Maulwurf verbringt fast sein gesamtes Leben in selbst gegrabenen Gangsystemen und jagt dort Regenwürmer und Insektenlarven. Sehen ist unter der Erde fast nutzlos – Tast- und Geruchssinn dominieren.",
+   habTxt:"Boden – unterirdische Gangsysteme",
+   body:"Walzenförmiger Körper, Fell, stark verbreiterte Grabhände mit kräftigen Krallen, rückgebildete Augen, säugt die Jungen",
+   fun:"Schau dir die Vorderbeine ganz genau an: Form, Breite, Stellung der Krallen. Präge dir dieses Bild ein."},
+  {id:"grille", name:"Maulwurfsgrille", sci:"Gryllotalpa gryllotalpa", em:"🦗", hab:"boden", plan:"insekt",
+   wiki:["Europäische Maulwurfsgrille","Maulwurfsgrillen"],
+   text:"Die Maulwurfsgrille gräbt Gänge in lockerer, feuchter Erde. Männchen bauen einen trichterförmigen Schallverstärker in den Boden, aus dem ihr Zirpen hunderte Meter weit trägt.",
+   habTxt:"Boden – Gänge in feuchter Erde",
+   body:"Sechs Beine, Chitin-Aussenskelett, Fühler, Tracheenatmung – und zu Grabschaufeln verbreiterte Vorderbeine",
+   fun:"Untersuche die Vorderbeine genau. Kommt dir ihre Form irgendwo auf dem Pfad bekannt vor?"},
+  {id:"frauenschuh", name:"Gelber Frauenschuh", sci:"Cypripedium calceolus", em:"🌼", hab:"wald", plan:"pflanze",
+   wiki:["Frauenschuh","Gelber Frauenschuh"],
+   text:"Die grösste einheimische Orchidee wächst in lichten, kalkhaltigen Wäldern. Ihre pantoffelförmige Lippe ist eine Kesselfalle: Bienen rutschen hinein und können nur über einen Ausgang entkommen, der sie am Pollen vorbeiführt – Nektar gibt es keinen.",
+   habTxt:"Lichter Wald auf Kalkboden",
+   body:"Blütenpflanze: Spross, Blätter mit paralleler Aderung, zygomorphe Orchideenblüte mit stark vergrösserter Lippe",
+   fun:"Analysiere den Blütenaufbau: Welche Symmetrie erkennst du? Wie viele Blütenblätter? Was ist an der «Lippe» speziell?"},
+  {id:"knabenkraut", name:"Männliches Knabenkraut", sci:"Orchis mascula", em:"🪻", hab:"wiese", plan:"pflanze",
+   wiki:["Männliches Knabenkraut"],
+   text:"Das Knabenkraut blüht im Frühling auf Magerwiesen. Es täuscht Bestäuber: Die violetten Blüten versprechen Nektar, bieten aber keinen – Hummeln lernen erst nach mehreren Besuchen, dass sie leer ausgehen.",
+   habTxt:"Magerwiesen und lichte Säume",
+   body:"Blütenpflanze: Wurzelknollen, Spross, Blätter mit paralleler Aderung, zygomorphe Orchideenblüte mit Lippe und Sporn",
+   fun:"Vergleiche diese Blüte mit anderen Blüten auf dem Pfad und aus deinem Alltag: Wo findest du denselben Aufbau wieder?"},
+  {id:"pferd", name:"Hauspferd", sci:"Equus caballus", em:"🐴", hab:"wiese", plan:"saeuger",
+   wiki:["Hauspferd"],
+   text:"Pferde sind hochspezialisierte Lauftiere des offenen Graslands. Lange Beine, ausdauernder Galopp und ein Gebiss für hartes, kieselsäurehaltiges Gras machen sie zu Spezialisten der Steppe.",
+   habTxt:"Wiese – offenes Grasland",
+   body:"Vorder- und Hinterextremitäten auf einen einzigen Zeh (Huf) reduziert, Fell, hochkronige Mahlzähne, säugt die Jungen",
+   fun:"Schau aufs Bein: Wie viele Zehen berühren den Boden? Und welche Gelenke kannst du von oben nach unten erkennen?"},
+  {id:"falter", name:"Schwalbenschwanz", sci:"Papilio machaon", em:"🦋", hab:"luft", plan:"insekt",
+   wiki:["Schwalbenschwanz (Schmetterling)"],
+   text:"Einer der grössten einheimischen Tagfalter, ein ausdauernder Segler über Wiesen und Hügelkuppen (Hilltopping-Verhalten bei der Partnersuche). Vollständige Metamorphose: Ei, Raupe, Puppe, Falter.",
+   habTxt:"Luft – über Wiesen, Gärten und Hügelkuppen",
+   body:"Sechs Beine, Chitin-Aussenskelett, Fühler, vier membranöse Flügel mit farbigen Schuppen",
+   fun:"Untersuche die Flügel: Woraus bestehen sie? Findest du ein inneres Gerüst – und wenn ja, woraus besteht es?"}
+];
+
+const HABITATS = {
+  wasser:{label:"Wasser", em:"🌊", cls:"bg-wasser"},
+  luft:{label:"Luft", em:"☁️", cls:"bg-luft"},
+  boden:{label:"Boden (unterirdisch)", em:"🕳️", cls:"bg-boden"},
+  wiese:{label:"Wiese / Grasland", em:"🌾", cls:"bg-wiese"},
+  wald:{label:"Wald", em:"🌲", cls:"bg-wald"}
+};
+const PLANS = {
+  saeuger:{label:"Säugetiere", sci:"Mammalia", em:"🍼", cls:"bg-wiese"},
+  vogel:{label:"Vögel", sci:"Aves", em:"🪶", cls:"bg-luft"},
+  fisch:{label:"Knochenfische", sci:"Osteichthyes", em:"🫧", cls:"bg-wasser"},
+  insekt:{label:"Insekten", sci:"Insecta", em:"🐜", cls:"bg-boden"},
+  pflanze:{label:"Blütenpflanzen", sci:"Orchidaceae", em:"🌱", cls:"bg-wald"}
+};
+const TASKS = [
+  {key:"hab", cats:HABITATS, label:"Aufgabe 1 von 2",
+   title:"Klassifiziere nach Lebensraum",
+   desc:"Ökologisches Kriterium: Wo lebt der Organismus hauptsächlich? Ordne alle neun ihrem Lebensraum zu."},
+  {key:"plan", cats:PLANS, label:"Aufgabe 2 von 2",
+   title:"Klassifiziere nach Bauplan",
+   desc:"Systematisches Kriterium: Achte auf Grundbauplan und Körpermerkmale (Skelett, Atmung, Fortpflanzung, Blütenbau) – nicht auf den Lebensraum!"}
+];
+
+/* ================= state ================= */
+let station = 0;
+let taskIndex = 0;
+let selectedChip = null;
+let assignments = {};
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function orgById(id){ return ORGANISMS.find(o=>o.id===id); }
+
+/* ================= images from Wikipedia ================= */
+async function loadImages(){
+  for(const o of ORGANISMS){
+    for(const title of o.wiki){
+      try{
+        const r = await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
+        if(!r.ok) continue;
+        const j = await r.json();
+        const src = j.thumbnail && j.thumbnail.source;
+        if(!src) continue;
+        o.img = src.replace(/\/(\d+)px-/, "/640px-");
+        if(j.originalimage && j.originalimage.source){
+          const fn = decodeURIComponent(j.originalimage.source.split("/").pop());
+          o.filePage = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(fn);
+        }
+        break;
+      }catch(e){ /* offline or blocked: emoji fallback stays */ }
+    }
+    updateOrganismImages(o);
+  }
+  renderCredits();
+}
+function updateOrganismImages(o){
+  if(!o.img) return;
+  if($("screen-station").classList.contains("active") && ORGANISMS[station].id===o.id) renderStage(o);
+  document.querySelectorAll(`.thumb[data-thumb="${o.id}"]`).forEach(t=>{
+    t.innerHTML = `<img src="${o.img}" alt="">`;
+  });
+  document.querySelectorAll(`.pimg[data-pimg="${o.id}"]`).forEach(t=>{
+    t.innerHTML = `<img src="${o.img}" alt="${o.name}">`;
+  });
+}
+function renderCredits(){
+  const links = ORGANISMS.filter(o=>o.filePage)
+    .map(o=>`<a href="${o.filePage}" target="_blank" rel="noopener">${o.name}</a>`).join(" · ");
+  $("credits-links").innerHTML = links
+    ? "Urheber &amp; Lizenz je Bild: " + links
+    : "(Bilder werden geladen, sobald eine Internetverbindung besteht.)";
+}
+
+/* ================= stations ================= */
+function renderStage(o){
+  const stage = $("stage");
+  stage.className = "organism-stage " + HABITATS[o.hab].cls;
+  if(o.img){
+    stage.innerHTML = `<img src="${o.img}" alt="${o.name}">` +
+      (o.filePage ? `<span class="imgcredit"><a href="${o.filePage}" target="_blank" rel="noopener">Bild: Wikimedia Commons</a></span>` : "");
+  }else{
+    stage.innerHTML = `<span class="creature">${o.em}</span>`;
+  }
+}
+function goStation(i){
+  station = i;
+  const o = ORGANISMS[i];
+  $("station-label").textContent = `Posten ${i+1} von ${ORGANISMS.length}`;
+  const dots = $("station-dots"); dots.innerHTML = "";
+  ORGANISMS.forEach((_,k)=>{
+    const d = document.createElement("span");
+    if(k<i) d.className="done"; else if(k===i) d.className="now";
+    dots.appendChild(d);
+  });
+  renderStage(o);
+  $("o-name").textContent = o.name;
+  $("o-sci").textContent = o.sci;
+  $("o-text").textContent = o.text;
+  $("o-hab").textContent = o.habTxt;
+  $("o-body").textContent = o.body;
+  $("o-fun").textContent = o.fun;
+  $("btn-prev").style.visibility = i===0 ? "hidden" : "visible";
+  $("btn-next").textContent = i===ORGANISMS.length-1 ? "Zu den Aufgaben ✏️" : "Weiter →";
+  show("screen-station");
+}
+function nextStation(){
+  if(station < ORGANISMS.length-1) goStation(station+1);
+  else startTask(0);
+}
+function prevStation(){ if(station>0) goStation(station-1); }
+
+/* ================= sorting ================= */
+function startTask(i){
+  taskIndex = i;
+  assignments = {};
+  selectedChip = null;
+  const t = TASKS[i];
+  $("sort-label").textContent = t.label;
+  $("sort-title").textContent = t.title;
+  $("sort-desc").textContent = t.desc;
+  $("sort-feedback").className = "feedback";
+  $("btn-check").disabled = true;
+
+  const pool = $("pool"); pool.innerHTML = ""; pool.classList.remove("empty");
+  const shuffled = [...ORGANISMS].sort(()=>Math.random()-.5);
+  shuffled.forEach(o=>{
+    const c = document.createElement("button");
+    c.className = "chip"; c.dataset.org = o.id;
+    const inner = o.img ? `<img src="${o.img}" alt="">` : o.em;
+    c.innerHTML = `<span class="thumb" data-thumb="${o.id}">${inner}</span>${o.name}`;
+    c.onclick = ()=>selectChip(c);
+    pool.appendChild(c);
+  });
+
+  const buckets = $("buckets"); buckets.innerHTML = "";
+  Object.entries(t.cats).forEach(([key,cat])=>{
+    const b = document.createElement("div");
+    b.className = `bucket ${cat.cls}`; b.dataset.cat = key; b.tabIndex = 0;
+    const sci = cat.sci ? ` <small>(${cat.sci})</small>` : "";
+    b.innerHTML = `<h3>${cat.em} ${cat.label}${sci}</h3><div class="slot"></div>`;
+    b.onclick = ()=>dropInto(b);
+    b.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();dropInto(b);} };
+    buckets.appendChild(b);
+  });
+  show("screen-sort");
+}
+function selectChip(c){
+  if(selectedChip) selectedChip.classList.remove("selected");
+  if(selectedChip===c){ selectedChip=null; return; }
+  selectedChip = c;
+  c.classList.add("selected");
+  c.classList.remove("ok","bad");
+}
+function dropInto(bucket){
+  if(!selectedChip) return;
+  bucket.querySelector(".slot").appendChild(selectedChip);
+  assignments[selectedChip.dataset.org] = bucket.dataset.cat;
+  selectedChip.classList.remove("selected");
+  selectedChip = null;
+  const pool = $("pool");
+  const remaining = pool.querySelectorAll(".chip").length;
+  pool.classList.toggle("empty", remaining===0);
+  $("btn-check").disabled = remaining!==0;
+  $("sort-feedback").className = "feedback";
+}
+function checkSort(){
+  const t = TASKS[taskIndex];
+  let wrong = 0;
+  document.querySelectorAll("#buckets .chip").forEach(c=>{
+    const o = orgById(c.dataset.org);
+    const correct = o[t.key] === assignments[o.id];
+    c.classList.toggle("ok", correct);
+    c.classList.toggle("bad", !correct);
+    if(!correct) wrong++;
+  });
+  const fb = $("sort-feedback");
+  if(wrong===0){
+    fb.textContent = taskIndex===0
+      ? "Korrekt. Merk dir, welche Organismen hier zusammen gruppiert sind – gleich wird neu gemischt."
+      : "Korrekt. Und jetzt: Vergleiche die beiden Einteilungen in der Auswertung.";
+    fb.className = "feedback show good";
+    setTimeout(()=>{ taskIndex===0 ? startTask(1) : show("screen-discover"); }, 2200);
+  }else{
+    fb.textContent = `${wrong} ${wrong===1?"Organismus ist":"Organismen sind"} noch falsch zugeordnet – zurück im Pool für einen neuen Versuch.`;
+    fb.className = "feedback show try";
+    document.querySelectorAll("#buckets .chip.bad").forEach(c=>{
+      delete assignments[c.dataset.org];
+      $("pool").appendChild(c);
+    });
+    $("pool").classList.remove("empty");
+    $("btn-check").disabled = true;
+  }
+}
+function resetSort(){ startTask(taskIndex); }
+function restart(){ location.hash=""; show("screen-start"); }
+
+/* ================= hash routing (per-station QR codes) ================= */
+function route(){
+  const h = location.hash.replace("#","");
+  const m = h.match(/^posten(\d)$/);
+  if(m){ const n=+m[1]; if(n>=1&&n<=9){ goStation(n-1); return; } }
+  if(h==="sortieren"){ startTask(0); return; }
+  show("screen-start");
+}
+window.addEventListener("hashchange", route);
+route();
+loadImages();
+</script>
+</body>
+</html>
